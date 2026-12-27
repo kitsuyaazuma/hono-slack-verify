@@ -1,0 +1,35 @@
+name: Bug report
+description: Report a bug or unexpected behavior.
+labels:
+  - bug
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: |
+        Include a minimal Hono app that reproduces the problem.
+        Describe the expected and actual behavior.
+    validations:
+      required: true
+  - type: input
+    id: runtime
+    attributes:
+      label: Runtime
+      description: Enter the runtime and its version, for example Cloudflare Workers, Node.js 24, Bun, or Deno.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Enter the hono-slack-verify and Hono versions.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Request and logs
+      description: |
+        Include the request headers, the response status, and the error output.
+        Remove signing secrets and other private data.

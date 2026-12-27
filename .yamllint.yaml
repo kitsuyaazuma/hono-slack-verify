@@ -1,0 +1,17 @@
+extends: default
+
+ignore:
+  - pnpm-lock.yaml
+
+rules:
+  document-start: disable
+  indentation:
+    spaces: 2
+    indent-sequences: true
+  line-length:
+    max: 120
+  quoted-strings:
+    quote-type: double
+    required: only-when-needed
+  truthy:
+    check-keys: false
