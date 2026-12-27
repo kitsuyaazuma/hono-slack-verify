@@ -1,51 +1,51 @@
 {
   "name": "@kitsuyaazuma/hono-slack-verify",
-  "version": "0.1.1",
-  "description": "A Hono middleware to verify requests from Slack",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "exports": {
-    ".": {
-      "import": {
-        "types": "./dist/index.d.ts",
-        "default": "./dist/index.js"
-      },
-      "require": {
-        "types": "./dist/index.d.ts",
-        "default": "./dist/index.js"
-      }
-    }
-  },
-  "files": [
-    "dist"
-  ],
-  "scripts": {
-    "build": "tsc",
-    "prepublishOnly": "pnpm run build",
-    "format": "prettier --write src/**/*.ts",
-    "lint": "eslint --ext .ts src",
-    "test": "vitest"
-  },
+  "version": "0.0.0",
+  "description": "A Hono middleware to verify requests from Slack. Unofficial.",
   "keywords": [
     "hono",
     "middleware",
-    "slack",
-    "typescript"
+    "slack"
   ],
-  "author": "kitsuyaazuma <kitsuyaazuma@gmail.com>",
   "license": "MIT",
-  "packageManager": "pnpm@10.10.0",
-  "devDependencies": {
-    "@eslint/js": "^9.28.0",
-    "@types/node": "^24.0.1",
-    "eslint": "^9.28.0",
-    "eslint-config-prettier": "^10.1.5",
-    "prettier": "^3.5.3",
-    "typescript": "^5.8.3",
-    "typescript-eslint": "^8.34.0",
-    "vitest": "^3.2.3"
+  "author": "kitsuyaazuma <kitsuyaazuma@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kitsuyaazuma/hono-slack-verify.git"
   },
-  "dependencies": {
-    "hono": "^4.7.11"
-  }
+  "funding": "https://github.com/sponsors/kitsuyaazuma",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "check": "tsc --noEmit && oxlint && oxfmt --check .",
+    "fix": "oxlint --fix && oxfmt .",
+    "prepublishOnly": "pnpm check && pnpm test && pnpm build",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "hono": "5.0.6",
+    "hono-v4": "npm:hono@4.13.28",
+    "oxfmt": "0.84.0",
+    "oxlint": "1.99.0",
+    "tsdown": "0.23.11",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  },
+  "peerDependencies": {
+    "hono": "^4.0.0 || ^5.0.0"
+  },
+  "packageManager": "pnpm@12.30.1"
 }

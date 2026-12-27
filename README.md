@@ -1,63 +1,42 @@
-# Slack Request Verification Middleware for Hono
+# hono-slack-verify
 
-[![npm version](https://badge.fury.io/js/@kitsuyaazuma%2Fhono-slack-verify.svg)](https://badge.fury.io/js/@kitsuyaazuma%2Fhono-slack-verify)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+A [Hono](https://hono.dev) middleware that verifies requests from Slack.
 
-This is a middleware for [Hono](https://hono.dev) that verifies incoming requests from Slack. It ensures that requests genuinely originate from Slack by validating their signatures, as per [Slack's request verification guidelines](https://api.slack.com/authentication/verifying-requests-from-slack).
+It checks the `x-slack-signature` and `x-slack-request-timestamp` headers as described in [Verifying requests from Slack](https://docs.slack.dev/authentication/verifying-requests-from-slack). It uses only the Web Crypto API, so it runs on Cloudflare Workers, Deno, Bun, and Node.js.
 
-This middleware helps protect your application from replay attacks and forged requests.
+This package is unofficial and is not affiliated with Slack or Hono.
 
-## Installation
+## Requirements
 
-You can install this middleware via npm, pnpm, or yarn:
+- Hono 4 or 5
+- A runtime with the Web Crypto API (`crypto.subtle`)
+- ESM. This package does not ship a CommonJS build.
+
+## Install
 
 ```bash
-# npm
 npm install @kitsuyaazuma/hono-slack-verify
-
-# pnpm
-pnpm add @kitsuyaazuma/hono-slack-verify
-
-# yarn
-yarn add @kitsuyaazuma/hono-slack-verify
 ```
 
-## Configuration
+## Quick start
 
-Before using the middleware, you must set the following environment variable:
+Set your Slack app's signing secret as the `SLACK_SIGNING_SECRET` binding. You can find it on the app's **Basic Information** page. The middleware reads it from `c.env.SLACK_SIGNING_SECRET`.
 
-- `SLACK_SIGNING_SECRET`: Your Slack app's signing secret. You can find this in your Slack app's "Basic Information" page.
-
-  ```plain
-  SLACK_SIGNING_SECRET="your_slack_signing_secret_here"
-  ```
-
-The middleware will read this environment variable from `c.env.SLACK_SIGNING_SECRET`.
-
-## How to Use
-
-Import `verifySlackRequest` from `@kitsuyaazuma/hono-slack-verify` and use it in your Hono application.
-
-```typescript
+```ts
 import { Hono } from "hono";
+import { HTTPException } from "hono/http-exception";
 import { verifySlackRequest } from "@kitsuyaazuma/hono-slack-verify";
 
 const app = new Hono<{ Bindings: { SLACK_SIGNING_SECRET: string } }>();
 
-// Apply the middleware to all routes or specific routes
-app.use("*", verifySlackRequest());
+app.use("/slack/*", verifySlackRequest());
 
 app.post("/slack/events", async (c) => {
-  // If the request is verified, this handler will be executed.
-  // The raw body is available if needed, but typically you'd parse it as JSON.
   const payload = await c.req.json();
-  console.log("Received Slack event:", payload);
-  // Process the Slack event...
-  return c.json({ message: "Event received" });
+  return c.json({ ok: true });
 });
 
 app.onError((err, c) => {
-  console.error(`${err}`);
   if (err instanceof HTTPException) {
     return err.getResponse();
   }
@@ -67,14 +46,26 @@ app.onError((err, c) => {
 export default app;
 ```
 
-### Explanation:
+The middleware reads a clone of the request, so handlers can still read the body.
 
-1.  **Import `verifySlackRequest`**: Get the middleware function.
-2.  **Initialize Hono App**: Ensure your Hono app's Bindings type includes `SLACK_SIGNING_SECRET`.
-3.  **Apply Middleware**: Use `app.use()` to apply the `verifySlackRequest()` middleware. You can apply it to all routes (`'*'`) or specific Slack-facing routes.
-4.  **Request Handling**: If the request signature is valid and the timestamp is recent, your route handler will be executed. Otherwise, the middleware will throw an `HTTPException` (e.g., 400 for bad request, 401 for unauthorized).
-5.  **Error Handling**: It's good practice to have a global error handler (`app.onError`) to catch and respond to these exceptions appropriately.
+## Responses
 
-## Contributing
+When verification fails, the middleware throws an `HTTPException`.
 
-Contributions are welcome! Please open an issue or submit a pull request.
+| Status | Message                                        | Cause                                                       |
+| ------ | ---------------------------------------------- | ----------------------------------------------------------- |
+| 500    | `Slack signing secret is not set`              | `SLACK_SIGNING_SECRET` is empty or missing.                 |
+| 400    | `Missing Slack signature or timestamp headers` | A required header is missing.                               |
+| 400    | `Invalid request timestamp`                    | The timestamp is not a whole number of seconds.             |
+| 400    | `Request timestamp is too old`                 | The timestamp is more than 5 minutes from the current time. |
+| 401    | `Invalid Slack signature`                      | The signature is malformed or does not match.               |
+
+## Out of scope
+
+- Event routing, acknowledgement, and the Slack Web API client. Use [slack-edge](https://github.com/slack-edge/slack-edge) for a full Slack app framework on edge runtimes.
+- OAuth and multi-workspace installation
+- Socket Mode
+
+## License
+
+MIT. See [LICENSE](LICENSE).

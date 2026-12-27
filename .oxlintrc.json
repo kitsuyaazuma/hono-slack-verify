@@ -1,0 +1,20 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "rules": {
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "hono/factory",
+            "message": "createMiddleware is deprecated in Hono v5, and Hono v4 has no defineMiddleware. Type the handler as MiddlewareHandler from \"hono\" so that it works with both."
+          },
+          {
+            "name": "hono/handler",
+            "message": "Hono v4 has no hono/handler. Type the handler as MiddlewareHandler from \"hono\" so that it works with both v4 and v5."
+          }
+        ]
+      }
+    ]
+  }
+}
